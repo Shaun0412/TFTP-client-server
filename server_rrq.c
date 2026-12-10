@@ -136,6 +136,7 @@ int send_file(int file_fd,int sock_fd,struct sockaddr_in *client_info)
                 else//if any other error is happening
                 {
                     printf("Communication failed\n");
+                    free(packet);
                     perror("ack_ret");
                     return FAILURE;
                 }
@@ -156,8 +157,15 @@ int send_file(int file_fd,int sock_fd,struct sockaddr_in *client_info)
                 else if(ret == FAILURE)
                 {
                     printf("Communication failed\n");
+                    free(packet);
                     return FAILURE;
                 }
+            }
+            else if(ack_ret != 4)
+            {
+                printf("Invalid ACK packet\n");
+                free(packet);
+                return FAILURE;
             }
 
 
@@ -169,7 +177,7 @@ int send_file(int file_fd,int sock_fd,struct sockaddr_in *client_info)
     return SUCCESS;   
 }
 
-unsigned char *create_data_packet(char* data, int len_buf,unsigned short  block_number)
+unsigned char *create_data_packet(unsigned char* data, int len_buf,unsigned short  block_number)
 {
     unsigned char *packet = malloc(516);
     if(packet == NULL)

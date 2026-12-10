@@ -118,7 +118,15 @@ int server()
                     }
 
 
-
+                    if((send_file(file_fd,transfer_fd,&client_info))==FAILURE)
+                    {
+                        close(transfer_fd);
+                        close(file_fd);
+                        printf("File send error\n");
+                        _exit(1);
+                    }
+                    close(transfer_fd);
+                    close(file_fd);
 
                 }
                 //check if it is WRQ req 
@@ -129,7 +137,7 @@ int server()
                 }
                 
                 //child
-                _exit(0);
+                _exit(1);
                 
             }
             else
