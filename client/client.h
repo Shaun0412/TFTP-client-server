@@ -1,3 +1,6 @@
+#ifndef CLIENT_H
+#define CLIENT_H
+
 #include <sys/types.h>          
 #include <sys/socket.h>
 #include <stdio.h>
@@ -31,3 +34,6 @@
 #define SUCCESS 1
 #define FAILURE -1
 #define PREVIOUS_ACK 5
+
+
+#endif
