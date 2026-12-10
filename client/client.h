@@ -35,5 +35,7 @@
 #define FAILURE -1
 #define PREVIOUS_ACK 5
 
-
+int receive_file(int sock_fd,char filename[]);
+void extract_packet(char *packet, int *block_number, char *data,int n);
+char * create_ack_packet(int block_number);
 #endif
