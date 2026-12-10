@@ -6,6 +6,10 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <sys/time.h>
+#include <string.h>
+#include <netinet/in.h>
+#include <netinet/ip.h> 
+#include <stdlib.h>
 
 
 #define SERVER_IP "127.0.0.1"
