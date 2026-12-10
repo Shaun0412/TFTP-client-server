@@ -1,0 +1,29 @@
+#include <sys/types.h>          
+#include <sys/socket.h>
+#include <stdio.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <sys/time.h>
+
+#define SERVER_IP "127.0.0.1"
+#define SERVER_PORT 69
+
+
+#define MAX_COMMAND_SIZE 128
+#define MAX_FILENAME_SIZE 40
+
+
+
+
+
+#define READ_OPCODE 0x0001
+#define WRITE_OPCODE 0X0002
+#define DATA_OPCODE 0X0003
+#define ACK_OPCODE 0X0004
+#define ERR_OPCODE 0X0005
+
+#define SUCCESS 1
+#define FAILURE -1
+#define PREVIOUS_ACK 5

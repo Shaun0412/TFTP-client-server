@@ -1,7 +1,7 @@
 #include "server.h"
 
 
-int server()
+int main()
 {
     int sock_fd = socket(AF_INET,SOCK_DGRAM,0);
     if(sock_fd == -1)
