@@ -17,7 +17,7 @@ int main()
     if(bind(sock_fd,(const struct sockaddr*)&server_info,sizeof(server_info))==-1)
     {
         close(sock_fd);
-        perror("bind");
+        perror("server socket bind:");
         return -1;
     }
     unsigned char buf[520]={0};
@@ -58,7 +58,11 @@ int main()
                 tv.tv_usec = 0;
 
                 //setting 5 second timeout for the socket
-                setsockopt(transfer_fd,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof(tv));
+                if((setsockopt(transfer_fd,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof(tv)))==-1)
+                {
+                    perror("server set sockopt: ");
+                    _exit(1);
+                }
 
 
                 if(transfer_fd == -1)
@@ -137,7 +141,7 @@ int main()
                 }
                 
                 //child
-                _exit(1);
+                _exit(0);
                 
             }
             else

@@ -33,27 +33,66 @@ int receive_file(int sock_fd,char filename[])
     {
         serverinfo_len = sizeof(serverinfo);
         ret = recvfrom(sock_fd,packet,sizeof(packet),0,(struct sockaddr*)&serverinfo,&serverinfo_len);
-
+        
         if(ret == -1)
         {
             if(errno == EAGAIN || errno == EWOULDBLOCK)
             {
+                //retransmit the packet
+                if(retry == MAX_RETRY)
+                {
+                    printf("Retry threshold exhausted...Terminating communication\n");
+                    close(file_fd);
+                    return FAILURE;
+                }
+                ++retry;
+                if(expected_block_number > 1)
+                {
+                    char *ack = create_ack_packet(expected_block_number-1);
+                    if(ack == NULL)
+                    {
+                        printf("retry failed\n");
+                        close(file_fd);
+                        return FAILURE;
+                    }
+                    if((sendto(sock_fd,ack,4,0,(struct sockaddr*)&serverinfo,serverinfo_len))==-1)
+                    {
+                        close(file_fd);
+                        return FAILURE;
+                    }
+                    free(ack);
+
+                }
                 continue;
             }
             else
             {
                 //server had some problem i guess
-                break;
+                printf("Server error\n");
+                close(file_fd);
+                return FAILURE;
             }
+        }
+        else if(ret < 4)
+        {
+            printf("Error package received... Terminating Connection\n");
+            return FAILURE;
         }
         else
         {
+            int opcode = (packet[0]&0x00FF)<<8 | packet[1];
+            if(opcode != DATA_OPCODE)
+            {
+                close(file_fd);
+                return FAILURE;
+            }
+            retry = 0;
             int block_number;
             char data[512];
             extract_packet(packet,&block_number,data,ret);
 
 
-            if(block_number != expected_block_number)
+            if(expected_block_number>1 && block_number == expected_block_number-1)
             {
                 //resend the old ack
                 ack_packet = create_ack_packet(block_number);
@@ -61,12 +100,23 @@ int receive_file(int sock_fd,char filename[])
                 ++retry;
                 continue;
             }
-            write(file_fd,data,ret-4);
+            else if(block_number != expected_block_number)
+            {
+                printf("Communication failed\n");
+                close(file_fd);
+                return FAILURE;
+            }
+            if((write(file_fd,data,ret-4))!=ret-4)
+            {
+                close(file_fd);
+                return FAILURE;
+            }
 
 
             ack_packet = create_ack_packet(block_number);
             if(ack_packet == NULL)
             {
+                close(file_fd);
                 return FAILURE;   
             }
 
@@ -79,10 +129,13 @@ int receive_file(int sock_fd,char filename[])
         }
 
     }
+    close(file_fd);
+    return SUCCESS;
 }
 
 void extract_packet(char *packet, int *block_number, char *data,int n)
 {
+
     *block_number = (packet[2]<<8) | packet[3];
 
     memcpy(data,packet+4,n-4);

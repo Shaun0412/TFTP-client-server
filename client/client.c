@@ -40,6 +40,11 @@ int main()
                 continue;
             }
 
+            if(receive_file(sock_fd,filename)== SUCCESS)
+            {
+                printf("File downloaded successfully\n");
+            }
+
         }
         else if((strncmp(command_input,"put",3)) == 0)
         {
@@ -97,7 +102,7 @@ int main()
 
 char *create_rrq_wrq_request_packet(char filename[],int req,char mode[],int * packet_len)
 {
-    if(req!=READ_OPCODE || req!= WRITE_OPCODE)
+    if(req!=READ_OPCODE && req!= WRITE_OPCODE)
     {
         printf("Wrong request\n");
         return NULL;
@@ -116,27 +121,16 @@ char *create_rrq_wrq_request_packet(char filename[],int req,char mode[],int * pa
         printf("Allocation failed\n");
         return NULL;
     }
-    if(req == READ_OPCODE)
-    {
-        packet[0] = (READ_OPCODE & 0xFF00)>>8;
-        packet[1] =  READ_OPCODE & 0x00FF;
-    }
-    else if(req == WRITE_OPCODE)
-    {
-        packet[0] = (WRITE_OPCODE & 0xFF00)>>8;
-        packet[1] =  WRITE_OPCODE & 0x00FF;
-    }
+
+    packet[0] = (req & 0xFF00)>>8;
+    packet[1] = req & 0x00FF;
 
     int filename_offst = 2;
     int mode_offst = filename_offst + f_len+ 1;
     
     strcpy(packet+filename_offst,filename);
-
-    packet[mode_offst-1] = 0;
     strcpy(packet + mode_offst,mode);
 
-    packet[mode_offst+m_len] = 0;
-    *packet_len = *packet_len = f_len + m_len + 4;;
-    
+    *packet_len = f_len + m_len + 4;;
     return packet;
 }

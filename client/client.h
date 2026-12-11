@@ -16,7 +16,7 @@
 #include <arpa/inet.h>
 
 
-
+#define MAX_RETRY 5
 
 #define SERVER_IP "127.0.0.1"
 #define SERVER_PORT 69
