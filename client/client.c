@@ -98,7 +98,12 @@ int main()
 char *create_rrq_wrq_request_packet(char filename[],int req,char mode[],int * packet_len)
 {
     if(req!=READ_OPCODE || req!= WRITE_OPCODE)
+    {
+        printf("Wrong request\n");
         return NULL;
+
+    }
+        
     int f_len = strlen(filename);
     int m_len = strlen(mode);
 
