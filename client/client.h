@@ -19,7 +19,7 @@
 #define MAX_RETRY 5
 
 #define SERVER_IP "127.0.0.1"
-#define SERVER_PORT 69
+#define SERVER_PORT 6969
 
 
 #define MAX_COMMAND_SIZE 128
@@ -45,6 +45,6 @@ char *create_rrq_wrq_request_packet(char filename[],int req,char mode[],int * pa
 
 
 int receive_file(int sock_fd,char filename[]);
-void extract_packet(char *packet, int *block_number, char *data,int n);
+void extract_packet(unsigned char *packet, int *block_number, char *data,int n);
 char * create_ack_packet(int block_number);
 #endif

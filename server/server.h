@@ -16,7 +16,7 @@
 #include <arpa/inet.h>
 
 #define SERVER_IP "127.0.0.1"
-#define SERVER_PORT 69
+#define SERVER_PORT 6969
 
 #define READ_OPCODE 0x0001
 #define WRITE_OPCODE 0X0002

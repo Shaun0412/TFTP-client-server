@@ -27,7 +27,7 @@ int receive_file(int sock_fd,char filename[])
     char *ack_packet;
 
     int expected_block_number = 1;
-    char packet[516];
+    unsigned char packet[516];
     int retry = 0;
     while(1)
     {
@@ -120,7 +120,12 @@ int receive_file(int sock_fd,char filename[])
                 return FAILURE;   
             }
 
-            sendto(sock_fd,ack_packet,4,0,(struct sockaddr*)&serverinfo,serverinfo_len);
+            if((sendto(sock_fd,ack_packet,4,0,(struct sockaddr*)&serverinfo,serverinfo_len))==-1)
+            {
+                close(file_fd);
+                free(ack_packet);
+                return FAILURE;
+            }
 
             free(ack_packet);
             ++expected_block_number;
@@ -133,7 +138,7 @@ int receive_file(int sock_fd,char filename[])
     return SUCCESS;
 }
 
-void extract_packet(char *packet, int *block_number, char *data,int n)
+void extract_packet(unsigned char *packet, int *block_number, char *data,int n)
 {
 
     *block_number = (packet[2]<<8) | packet[3];

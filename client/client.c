@@ -9,6 +9,16 @@ int main()
         perror("socket");
         return FAILURE;
     }
+    struct timeval tv;
+    tv.tv_sec = 5;
+    tv.tv_usec = 0;
+
+    //setting 5 second timeout for the socket
+    if((setsockopt(sock_fd,SOL_SOCKET,SO_RCVTIMEO,&tv,sizeof(tv)))==-1)
+    {
+        perror("server set sockopt: ");
+        _exit(1);
+    }
     char command_input[MAX_COMMAND_SIZE];
     struct sockaddr_in server_info = {0};
     while (1)
